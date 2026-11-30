@@ -163,6 +163,7 @@ ar:[
 {title:'البنية التحتية',tag:'03 / الاتصال',desc:'الأنظمة المتصلة خلف بيئة العمل.',chips:['شبكات','أمن سيبراني','أجهزة','CCTV','VoIP'],need:'اكتشف الشبكات والأمن السيبراني والأجهزة وCCTV وVoIP.'},
 {title:'التطوير والاستشارات',tag:'04 / البناء',desc:'من السؤال التالي إلى تطبيق مخصص.',chips:['استشارات','ERP','تطبيقات مخصصة'],need:'اكتشف الاستشارات وأنظمة ERP والتطبيقات المخصصة لمشروعك القادم.'}
 ]};
+var firstSlideRender=true;
 function renderSlide(){
 var s=data[lang()][currentSlide];
 document.getElementById('vxSlideTag').textContent=s.tag;
@@ -172,6 +173,9 @@ var chips=document.getElementById('vxSlideChips');chips.replaceChildren();
 s.chips.forEach(function(t){var el=document.createElement('span');el.textContent=t;chips.appendChild(el);});
 document.querySelectorAll('[data-slide]').forEach(function(el){var yes=+el.dataset.slide===currentSlide;el.classList.toggle('vx-active',yes);el.setAttribute('aria-pressed',yes);});
 root.setAttribute('data-service',currentSlide);
+var box=document.getElementById('vxSlideContent');
+if(box&&!reduced&&!firstSlideRender){box.classList.remove('vx-swap-in');void box.offsetWidth;box.classList.add('vx-swap-in');}
+firstSlideRender=false;
 }
 function renderNeed(){var n=data[lang()][currentNeed];document.getElementById('vxFindTitle').textContent=n.title;document.getElementById('vxFindDesc').textContent=n.need;document.querySelectorAll('[data-need]').forEach(function(b){var yes=+b.dataset.need===currentNeed;b.classList.toggle('vx-selected',yes);b.setAttribute('aria-pressed',yes);});}
 function setMotion(){root.classList.toggle('vx-motion-paused',paused);['vxMotion','vxMotionFooter'].forEach(function(id){var b=document.getElementById(id);b.setAttribute('aria-pressed',paused);b.textContent=lang()==='ar'?(paused?'تشغيل الحركة':'إيقاف الحركة'):(paused?'Resume motion':'Pause motion');});}
@@ -201,4 +205,33 @@ renderSlide();renderNeed();setMotion();
     for(var j=0;j<15;j++){var star=document.createElement('span');star.className='vx-space-star';star.style.cssText='--x:'+((j*37+9)%97)+'%;--y:'+((j*23+13)%91)+'%;--delay:-'+(j%8)+'s';scene.appendChild(star);}
     hero.prepend(scene);
   });
+})();
+
+/* Motion polish (test build): stagger for sibling reveals, pause off-screen loops. */
+(function () {
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // stagger: each reveal after the first sibling starts a beat later
+  if (!reduced) {
+    document.querySelectorAll(".vx-reveal").forEach(function (el) {
+      var i = 0, s = el.previousElementSibling;
+      while (s) {
+        if (s.classList && s.classList.contains("vx-reveal")) i++;
+        s = s.previousElementSibling;
+      }
+      if (i) el.style.setProperty("--vx-d", Math.min(i, 4) * 45 + "ms");
+    });
+  }
+
+  // pause looping decor while it is off-screen
+  var loops = document.querySelectorAll(".vx-space, .vx-orbit, .vx-aurora, .vx-circuit, .vx-iso, .vx-office-wire");
+  if ("IntersectionObserver" in window && loops.length) {
+    var lo = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        e.target.classList.toggle("vx-offscreen", !e.isIntersecting);
+      });
+    }, { rootMargin: "100px" });
+    loops.forEach(function (el) { lo.observe(el); });
+  }
 })();
