@@ -220,7 +220,7 @@ renderSlide();renderNeed();setMotion();
         if (s.classList && s.classList.contains("vx-reveal")) i++;
         s = s.previousElementSibling;
       }
-      if (i) el.style.setProperty("--vx-d", Math.min(i, 4) * 45 + "ms");
+      if (i) el.style.setProperty("--vx-d", Math.min(i, 4) * 70 + "ms");
     });
   }
 
@@ -234,4 +234,81 @@ renderSlide();renderNeed();setMotion();
     }, { rootMargin: "100px" });
     loops.forEach(function (el) { lo.observe(el); });
   }
+})();
+
+/* Motion polish v2: page fade between pages, scroll progress line. */
+(function () {
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var site = document.querySelector(".vx-site");
+  if (!site) return;
+
+  // scroll progress
+  if (!reduced) {
+    var bar = document.createElement("div");
+    bar.className = "vx-progress";
+    bar.setAttribute("aria-hidden", "true");
+    document.body.appendChild(bar);
+    var ticking = false;
+    function paint() {
+      var h = document.documentElement.scrollHeight - window.innerHeight;
+      var p = h > 0 ? Math.min(1, Math.max(0, window.scrollY / h)) : 0;
+      bar.style.transform = "scaleX(" + p.toFixed(4) + ")";
+      ticking = false;
+    }
+    window.addEventListener("scroll", function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(paint); }
+    }, { passive: true });
+    window.addEventListener("resize", paint, { passive: true });
+    paint();
+  }
+
+  // fade out on same-origin page links (the cross-document view transition is a bonus)
+  if (!reduced) {
+    document.addEventListener("click", function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+      var a = e.target.closest ? e.target.closest("a[href]") : null;
+      if (!a) return;
+      var href = a.getAttribute("href");
+      if (!href || href.charAt(0) === "#" || a.target === "_blank" || a.hasAttribute("download")) return;
+      var url;
+      try { url = new URL(a.href, location.href); } catch (err) { return; }
+      if (url.origin !== location.origin) return;
+      if (!/\.html$|\/$/.test(url.pathname)) return;
+      if (url.pathname === location.pathname && url.hash) return;
+      e.preventDefault();
+      site.classList.add("vx-leaving");
+      setTimeout(function () { location.href = a.href; }, 150);
+    });
+  }
+})();
+
+/* Motion polish v2: FAQ opens with a height tween (works in every browser). */
+(function () {
+  "use strict";
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.querySelectorAll(".vx-faq details").forEach(function (d) {
+    var s = d.querySelector("summary");
+    var body = d.querySelector("p");
+    if (!s || !body) return;
+    s.addEventListener("click", function (e) {
+      e.preventDefault();
+      var easing = "cubic-bezier(.22,1,.36,1)";
+      if (d.open) {
+        var h = body.getBoundingClientRect().height;
+        var out = body.animate(
+          [{ height: h + "px", opacity: 1, overflow: "hidden" }, { height: "0px", opacity: 0, overflow: "hidden" }],
+          { duration: 180, easing: "ease" }
+        );
+        out.onfinish = function () { d.open = false; out.cancel(); };
+      } else {
+        d.open = true;
+        var hh = body.getBoundingClientRect().height;
+        body.animate(
+          [{ height: "0px", opacity: 0, overflow: "hidden" }, { height: hh + "px", opacity: 1, overflow: "hidden" }],
+          { duration: 260, easing: easing }
+        ).onfinish = function () { body.style.height = ""; };
+      }
+    });
+  });
 })();
