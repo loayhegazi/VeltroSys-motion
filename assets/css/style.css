@@ -1263,3 +1263,27 @@ opacity:0;transform:translateY(34px) scale(.96);transition:opacity .6s ease,tran
 .vx-plan .vx-btn{margin-top:auto;text-align:center}
 @keyframes vxPlanGlow{50%{box-shadow:0 0 0 1px var(--vx-cyan),0 14px 54px rgba(34,211,238,.42)}}
 @media (prefers-reduced-motion:reduce){.vx-plan,.vx-plan-bar i{transition:none;opacity:1;transform:none}.vx-plan-pop{animation:none}.vx-plan-bar i{width:var(--w)}}
+
+/* Store: example prices, payment and plan notes */
+.vx-site .vx-product-spec{font-size:12.5px;line-height:1.5;color:#0e7490;font-weight:600}
+.vx-site .vx-product-price{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;color:#0f172a;font-weight:800;margin:2px 0}
+.vx-site .vx-product-price b{font-size:22px;line-height:1.1;letter-spacing:-.01em}
+.vx-site .vx-product-price span{font-size:12px;font-weight:600;color:#64748b}
+.vx-site .vx-product-delivery{font-size:12px;color:#475569;line-height:1.5}
+.vx-site .vx-price-note{font-size:13px;line-height:1.7;color:#475569;margin:20px 0 0;padding:14px 18px;border-inline-start:3px solid #0e7490;background:#ecf7fa;border-radius:8px}
+.vx-site .vx-pay-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,.65fr);gap:40px;align-items:center}
+.vx-site .vx-pay-card{background:#0b2235;border:1px solid #2a4560;border-radius:18px;padding:26px;color:#def4f8}
+.vx-site .vx-pay-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#7fb8c9;margin:0 0 12px;font-weight:700}
+.vx-site .vx-pay-chip{display:inline-flex;align-items:center;gap:8px;background:#2cd4c0;color:#03222b;font-weight:800;border-radius:99px;padding:10px 18px;font-size:15px}
+.vx-site .vx-pay-note{font-size:13px;line-height:1.6;color:#a4b5c8;margin:14px 0 0}
+.vx-dark .vx-product-price{color:#e2e8f0}
+.vx-dark .vx-product-spec{color:#67e8f9}
+.vx-dark .vx-product-delivery{color:#a0b5ca}
+.vx-dark .vx-price-note{background:#143346;color:#b8dce6}
+@media(max-width:900px){.vx-site .vx-pay-layout{grid-template-columns:1fr;gap:24px}}
+
+.vx-site .vx-email-link{display:flex;align-items:center;gap:12px;max-width:max-content;min-height:54px;padding:14px 18px;margin:24px 0;border-radius:14px;background:#154158;border:1px solid #4ba9be;color:#dcfaff;font-size:clamp(14px,2vw,18px);font-weight:600;overflow-wrap:anywhere}
+.vx-site .vx-email-link:hover{background:#1a526b}.vx-site .vx-footer-email{display:block;color:#9beaf5;font-size:14px;margin:14px 0}
+.vx-site .vx-email-links { display: flex; flex-direction: column; margin: 24px 0; }
+.vx-site .vx-email-links .vx-email-link { margin: 0; }
+.vx-site .vx-email-links .vx-email-link + .vx-email-link { margin-top: 10px; }
